@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dra. Smyrna Ximenes | V12 Ultra Stable</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* --- Tema Dinâmico --- */
+        :root {
+            --bg-color: #02040A;
+            --text-main: #FFFFFF;
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --gold: #D4AF37;
+            --teal: #00F0FF;
+            
+            --glass-bg: rgba(10, 15, 25, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: rgba(0, 0, 0, 0.5);
+            --glass-highlight: rgba(255, 255, 255, 0.05);
+            
+            --aurora-1: rgba(0, 240, 255, 0.25);
+            --aurora-2: rgba(212, 175, 55, 0.25);
+            --particles-opacity: 0.6;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #F1F5F9;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --gold: #B45309; 
+            --teal: #0284C7; 
+            
+            --glass-bg: rgba(255, 255, 255, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.8);
+            --glass-shadow: rgba(0, 0, 0, 0.04);
+            --glass-highlight: rgba(255, 255, 255, 1);
+            
+            --aurora-1: rgba(2, 132, 199, 0.1);
+            --aurora-2: rgba(180, 83, 9, 0.1);
+            --particles-opacity: 0.2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            width: 100vw; height: 100vh; height: 100dvh;
+            transition: background-color 0.6s ease, color 0.6s ease;
+        }
+
+        /* --- Background Layers --- */
+        .aurora-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .aurora-blob {
+            position: absolute; border-radius: 50%; filter: blur(100px);
+            animation: drift 20s infinite alternate ease-in-out;
+            transition: background 0.6s ease;
+        }
+        .aurora-1 { width: 50vw; height: 50vw; background: var(--aurora-1); top: -10%; left: -5%; }
+        .aurora-2 { width: 45vw; height: 45vw; background: var(--aurora-2); bottom: -20%; right: -5%; animation-delay: -3s; }
+        @keyframes drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(5vw, 5vh) scale(1.05); } }
+
+        .scifi-grid {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(var(--glass-border) 1px, transparent 1px), linear-gradient(90deg, var(--glass-border) 1px, transparent 1px);
+            background-size: 50px 50px; z-index: 1; pointer-events: none;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+            -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+            opacity: 0.5; transition: background-image 0.6s ease;
+        }
+
+        #particles-js { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; opacity: var(--particles-opacity); transition: opacity 0.6s ease; }
+
+        /* --- Desktop Floating Sidebar --- */
+        .sidebar {
+            position: fixed; top: 3vh; left: 3vw; width: 280px; height: 94vh;
+            background: var(--glass-bg); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+            border: 1px solid var(--glass-border); border-radius: 30px; 
+            box-shadow: 0 30px 60px var(--glass-shadow), inset 0 1px 1px var(--glass-highlight);
+            display: flex; flex-direction: column; z-index: 100; padding: 30px 20px;
+        }
+
+        .sidebar-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 10px 30px 10px; }
+        .sidebar-logo { font-size: 2rem; font-weight: 800; color: var(--text-main); line-height: 1; text-transform: uppercase; }
+        .sidebar-logo span { color: var(--gold); display: block; font-size: 1rem; letter-spacing: 2px; margin-top: 5px; }
+
+        .theme-toggle {
+            background: rgba(128,128,128,0.1); border: 1px solid var(--glass-border); color: var(--text-main);
+            width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .theme-toggle:hover { background: var(--text-main); color: var(--bg-color); transform: scale(1.1); }
+        .theme-toggle .icon-moon { display: none; }
+        [data-theme="light"] .theme-toggle .icon-sun { display: none; }
+        [data-theme="light"] .theme-toggle .icon-moon { display: block; }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 8px; flex-grow: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 15px; padding: 16px 20px;
+            color: var(--text-muted); text-decoration: none; border-radius: 16px; border: 1px solid transparent;
+            transition: all 0.3s; font-weight: 600; font-size: 1.05rem;
+        }
+        .nav-icon { width: 22px; height: 22px; transition: transform 0.3s; }
+        .nav-item:hover { color: var(--text-main); background: rgba(128,128,128,0.05); }
+        .nav-item:hover .nav-icon { transform: scale(1.1); }
+        .nav-item.active { color: var(--bg-color); background: var(--text-main); box-shadow: 0 10px 20px var(--glass-shadow); }
+        .nav-item.active .nav-icon { color: var(--gold); }
+        [data-theme="light"] .nav-item.active { color: white; background: var(--text-main); }
+
+        /* --- Main Content (Tabs) --- */
+        .main-wrapper { position: absolute; top: 0; left: calc(3vw + 280px); width: calc(100% - 3vw - 280px); height: 100vh; z-index: 10; }
+
+        .tab-section {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            padding: 40px 5vw; display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; overflow-y: auto;
+            scrollbar-width: thin; scrollbar-color: var(--glass-border) transparent;
+        }
+        .tab-section.active { opacity: 1; visibility: visible; }
+
+        /* Typography */
+        h1, h2, h3 { font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+        .title-large { font-size: clamp(3rem, 6vw, 5.5rem); margin-bottom: 25px; }
+        .title-medium { font-size: clamp(2.2rem, 4vw, 4rem); margin-bottom: 30px; }
+        .text-body { font-size: clamp(1.1rem, 2vw, 1.25rem); color: var(--text-muted); margin-bottom: 25px; line-height: 1.6; }
+        .highlight { color: var(--gold); }
+        
+        .badge {
+            display: inline-block; padding: 8px 18px; border: 1px solid var(--gold);
+            color: var(--gold); border-radius: 50px; font-size: 0.8rem; text-transform: uppercase;
+            letter-spacing: 0.1em; margin-bottom: 25px; font-weight: 700;
+        }
+        [data-theme="light"] .badge { background: rgba(180, 83, 9, 0.1); }
+
+        /* UI Elements */
+        .glass-panel {
+            background: var(--glass-bg); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border); border-radius: 24px; padding: 40px; 
+            transition: all 0.4s; box-shadow: 0 20px 40px var(--glass-shadow), inset 0 1px 1px var(--glass-highlight);
+        }
+        .glass-panel:hover { transform: translateY(-5px); box-shadow: 0 30px 60px var(--glass-shadow); }
+
+        /* Grids */
+        .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; max-width: 1300px; margin: 0 auto; width: 100%; }
+        .bento-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 1200px; margin: 0 auto; width: 100%; }
+        .bento-item { padding: 35px 30px; display: flex; flex-direction: column; justify-content: center; }
+        .bento-item:nth-child(1) { grid-column: span 2; }
+
+        /* Buttons */
+        .btn-primary {
+            display: inline-flex; align-items: center; gap: 12px; padding: 18px 40px;
+            background: var(--text-main); color: var(--bg-color); text-decoration: none;
+            font-weight: 700; border-radius: 50px; font-size: 1.05rem;
+            transition: all 0.3s; box-shadow: 0 10px 30px var(--glass-shadow);
+        }
+        .btn-primary:hover { transform: scale(1.05); }
+        [data-theme="light"] .btn-primary { color: white; }
+
+        .gsap-reveal { opacity: 0; transform: translateY(20px); }
+
+        /* --- Mobile Navigation --- */
+        .mobile-fab { display: none; }
+        .fullscreen-menu { display: none; }
+        .mobile-top-bar { display: none; }
+
+        @media (max-width: 1024px) {
+            .split-grid { grid-template-columns: 1fr; text-align: center; }
+            .split-grid .text-body { margin-left: auto; margin-right: auto; }
+            .bento-grid { grid-template-columns: 1fr 1fr; }
+            .bento-item:nth-child(1) { grid-column: span 1; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-wrapper { left: 0; width: 100%; }
+            
+            /* Critical fix: extra bottom padding so FAB doesn't cover content */
+            .tab-section { padding: 100px 25px 120px 25px; align-items: center; text-align: center; }
+            .bento-grid { grid-template-columns: 1fr; }
+
+            .mobile-top-bar {
+                display: flex; position: fixed; top: 0; left: 0; width: 100%; padding: 20px 25px;
+                justify-content: space-between; align-items: center; z-index: 50; pointer-events: none;
+            }
+            .mobile-logo { font-size: 1.5rem; font-weight: 800; color: var(--text-main); pointer-events: auto; }
+            .mobile-logo span { color: var(--gold); }
+            .mobile-theme-btn { pointer-events: auto; }
+
+            .mobile-fab {
+                display: flex; align-items: center; justify-content: center;
+                position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+                width: 70px; height: 70px; border-radius: 35px;
+                background: var(--text-main); color: var(--bg-color);
+                box-shadow: 0 10px 30px var(--glass-shadow); z-index: 200; border: none;
+                transition: all 0.4s;
+            }
+            [data-theme="light"] .mobile-fab { color: white; }
+            .mobile-fab:active { transform: translateX(-50%) scale(0.9); }
+            
+            .fab-icon { display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; width: 30px; height: 30px; position: relative; }
+            .fab-line { width: 24px; height: 3px; background: currentColor; border-radius: 3px; transition: all 0.3s; position: absolute; }
+            .fab-line:nth-child(1) { top: 8px; }
+            .fab-line:nth-child(2) { top: 19px; }
+            
+            .mobile-fab.menu-open .fab-line:nth-child(1) { top: 13px; transform: rotate(45deg); }
+            .mobile-fab.menu-open .fab-line:nth-child(2) { top: 13px; transform: rotate(-45deg); }
+            .mobile-fab.menu-open { background: var(--gold); color: white; }
+
+            .fullscreen-menu {
+                display: flex; flex-direction: column; align-items: center; justify-content: center;
+                position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+                background: var(--glass-bg); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+                z-index: 150; opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+            }
+            .fullscreen-menu.active { opacity: 1; pointer-events: auto; }
+            
+            .fs-link {
+                font-size: 2rem; font-weight: 800; color: var(--text-muted); text-decoration: none;
+                padding: 15px 0; transition: all 0.3s; display: flex; align-items: center; gap: 15px;
+                transform: translateY(30px); opacity: 0;
+            }
+            .fullscreen-menu.active .fs-link { transform: translateY(0); opacity: 1; }
+            .fs-link.active { color: var(--text-main); }
+            .fs-link.active i { color: var(--gold); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="aurora-bg"><div class="aurora-blob aurora-1"></div><div class="aurora-blob aurora-2"></div></div>
+    <div class="scifi-grid"></div>
+    <div id="particles-js"></div>
+
+    <div class="mobile-top-bar">
+        <div class="mobile-logo">Smyrna<span>X.</span></div>
+        <button id="theme-toggle-mobile" class="theme-toggle mobile-theme-btn">
+            <i data-lucide="sun" class="icon-sun" style="width: 20px; height: 20px;"></i>
+            <i data-lucide="moon" class="icon-moon" style="width: 20px; height: 20px;"></i>
+        </button>
+    </div>
+
+    <button class="mobile-fab" id="mobile-fab"><div class="fab-icon"><div class="fab-line"></div><div class="fab-line"></div></div></button>
+
+    <nav class="fullscreen-menu" id="fullscreen-menu">
+        <a href="#inicio" class="fs-link active"><i data-lucide="home"></i> Início</a>
+        <a href="#historia" class="fs-link"><i data-lucide="user"></i> História</a>
+        <a href="#temas" class="fs-link"><i data-lucide="grid"></i> Palestras</a>
+        <a href="#publico" class="fs-link"><i data-lucide="users"></i> Público</a>
+        <a href="#guia" class="fs-link"><i data-lucide="download"></i> Guia Grátis</a>
+        <a href="#contato" class="fs-link"><i data-lucide="message-circle"></i> Contato</a>
+    </nav>
+
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">Smyrna<br><span>Ximenes</span></div>
+            <button id="theme-toggle-desktop" class="theme-toggle">
+                <i data-lucide="sun" class="icon-sun" style="width: 20px; height: 20px;"></i>
+                <i data-lucide="moon" class="icon-moon" style="width: 20px; height: 20px;"></i>
+            </button>
+        </div>
+        <div class="nav-menu">
+            <a href="#inicio" class="nav-item active"><i data-lucide="home" class="nav-icon"></i><span class="nav-text">Início</span></a>
+            <a href="#historia" class="nav-item"><i data-lucide="user" class="nav-icon"></i><span class="nav-text">A História</span></a>
+            <a href="#temas" class="nav-item"><i data-lucide="grid" class="nav-icon"></i><span class="nav-text">Palestras</span></a>
+            <a href="#publico" class="nav-item"><i data-lucide="users" class="nav-icon"></i><span class="nav-text">Público Alvo</span></a>
+            <a href="#guia" class="nav-item"><i data-lucide="download" class="nav-icon"></i><span class="nav-text">Guia Grátis</span></a>
+            <a href="#contato" class="nav-item"><i data-lucide="message-circle" class="nav-icon"></i><span class="nav-text">Contato</span></a>
+        </div>
+    </nav>
+
+    <main class="main-wrapper">
+        <section id="inicio" class="tab-section active">
+            <div style="max-width: 1000px; text-align: center; width: 100%;">
+                <div class="badge gsap-reveal">Palestrante & Odontopediatra</div>
+                <h1 class="title-large gsap-reveal">O problema nunca foi o autismo.<br><span class="highlight">Foi o despreparo.</span></h1>
+                <p class="text-body gsap-reveal" style="margin: 0 auto 40px auto; max-width: 700px;">Palestras que transformam a forma como profissionais, famílias e escolas entendem e acolhem pessoas autistas na prática clínica e diária.</p>
+                <div class="gsap-reveal"><a href="#historia" class="btn-primary" onclick="switchTab('#historia'); return false;">Conheça o Propósito <i data-lucide="arrow-right"></i></a></div>
+            </div>
+        </section>
+
+        <section id="historia" class="tab-section">
+            <div class="split-grid">
+                <div>
+                    <div class="badge gsap-reveal">A Trajetória</div>
+                    <h2 class="title-medium gsap-reveal">Conhecimento técnico.<br><span class="highlight">Experiência vivida.</span></h2>
+                    <p class="text-body gsap-reveal">Dra. Smyrna Ximenes é odontopediatra com foco exclusivo em pacientes com necessidades especiais e autismo.</p>
+                    <p class="text-body gsap-reveal"><strong>Mulher autista com diagnóstico de dupla excepcionalidade</strong>, ela une a ciência rigorosa à realidade crua do dia a dia neurodivergente.</p>
+                    <p class="text-body gsap-reveal">Com atuação em Campo Grande e João Pessoa, viaja o Brasil ministrando palestras que transformam verdadeiramente a visão da sociedade sobre a neurodiversidade.</p>
+                </div>
+                <div class="gsap-reveal" style="width: 100%;">
+                    <div class="glass-panel" style="width: 100%; max-width: 450px; margin: 0 auto; aspect-ratio: 4/5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; border-radius: 30px; border: 2px dashed var(--glass-border);">
+                        <i data-lucide="image-plus" style="width: 50px; height: 50px; color: var(--gold); opacity: 0.8;"></i>
+                        <span style="font-family: var(--font-tech); color: var(--text-muted); font-size: 0.9rem;">[ INSERIR FOTO ]</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="temas" class="tab-section">
+            <div style="width: 100%; max-width: 1200px; margin: 0 auto;">
+                <div style="text-align: center; margin-bottom: 50px;">
+                    <div class="badge gsap-reveal">Eixos Temáticos</div>
+                    <h2 class="title-medium gsap-reveal">Palestras que <span class="highlight">quebram paradigmas</span></h2>
+                </div>
+                <div class="bento-grid">
+                    <div class="glass-panel bento-item gsap-reveal"><i data-lucide="activity" style="color: var(--teal); margin-bottom: 20px; width: 40px; height: 40px;"></i><h3 style="font-size: 1.8rem; margin-bottom: 10px;">Crise e Regulação</h3><p class="text-body" style="font-size: 1.05rem; margin:0;">Identificação de gatilhos, prevenção de meltdowns e parâmetros de retorno à calma.</p></div>
+                    <div class="glass-panel bento-item gsap-reveal"><i data-lucide="shield-check" style="color: var(--teal); margin-bottom: 20px; width: 40px; height: 40px;"></i><h3 style="font-size: 1.8rem; margin-bottom: 10px;">Saúde Bucal</h3><p class="text-body" style="font-size: 1.05rem; margin:0;">Manejo clínico e protocolos eficientes de dessensibilização.</p></div>
+                    <div class="glass-panel bento-item gsap-reveal"><i data-lucide="radio" style="color: var(--teal); margin-bottom: 20px; width: 40px; height: 40px;"></i><h3 style="font-size: 1.8rem; margin-bottom: 10px;">Sensorialidade</h3><p class="text-body" style="font-size: 1.05rem; margin:0;">Não é birra, é sobrecarga de dados sensoriais.</p></div>
+                    <div class="glass-panel bento-item gsap-reveal"><i data-lucide="layout-template" style="color: var(--teal); margin-bottom: 20px; width: 40px; height: 40px;"></i><h3 style="font-size: 1.8rem; margin-bottom: 10px;">O Ambiente</h3><p class="text-body" style="font-size: 1.05rem; margin:0;">Adaptações físicas cruciais e arquitetura de rotinas previsíveis.</p></div>
+                    <div class="glass-panel bento-item gsap-reveal"><i data-lucide="users" style="color: var(--teal); margin-bottom: 20px; width: 40px; height: 40px;"></i><h3 style="font-size: 1.8rem; margin-bottom: 10px;">Família Atípica</h3><p class="text-body" style="font-size: 1.05rem; margin:0;">Os desafios sistêmicos invisíveis e a força da rede de apoio.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="publico" class="tab-section">
+            <div style="text-align: center; max-width: 900px; margin: 0 auto; width: 100%;">
+                <div class="badge gsap-reveal">Público Alvo</div>
+                <h2 class="title-medium gsap-reveal">A linguagem do acolhimento em <span class="highlight">todos os espaços</span></h2>
+                <p class="text-body gsap-reveal" style="margin: 0 auto 40px auto;">Conteúdos modulados especificamente para a infraestrutura e realidade de cada instituição.</p>
+                <div class="gsap-reveal" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px;">
+                    <div class="glass-panel" style="padding: 20px 40px; font-weight: 700; font-size: 1.2rem; border-radius: 50px;">Profissionais de Saúde</div>
+                    <div class="glass-panel" style="padding: 20px 40px; font-weight: 700; font-size: 1.2rem; border-radius: 50px;">Educadores e Escolas</div>
+                    <div class="glass-panel" style="padding: 20px 40px; font-weight: 700; font-size: 1.2rem; border-radius: 50px;">Famílias Atípicas</div>
+                    <div class="glass-panel" style="padding: 20px 40px; font-weight: 700; font-size: 1.2rem; border-radius: 50px;">Hospitais e Clínicas</div>
+                    <div class="glass-panel" style="padding: 20px 40px; font-weight: 700; font-size: 1.2rem; border-radius: 50px;">Eventos e Congressos</div>
+                    <div class="glass-panel" style="padding: 20px 40px; font-weight: 700; font-size: 1.2rem; border-radius: 50px;">Empresas e RH</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="guia" class="tab-section">
+            <div class="glass-panel gsap-reveal" style="text-align: center; max-width: 800px; margin: 0 auto; width: 100%; padding: 80px 60px;">
+                <i data-lucide="book-open" style="width: 80px; height: 80px; color: var(--gold); margin-bottom: 30px;"></i>
+                <h3 style="font-size: clamp(2.5rem, 5vw, 3.5rem); margin-bottom: 20px;">Guia de Higiene Bucal</h3>
+                <p class="text-body" style="margin: 0 auto 40px auto;">Um material rico de 49 páginas com conteúdo visual e protocolos práticos para ajudar na rotina de higiene de pessoas autistas.</p>
+                <a href="#" class="btn-primary"><i data-lucide="download"></i> Download do Ebook Grátis</a>
+            </div>
+        </section>
+
+        <section id="contato" class="tab-section">
+            <div style="text-align: center; width: 100%;">
+                <div class="badge gsap-reveal">Vamos Conversar?</div>
+                <h2 class="title-medium gsap-reveal">Transforme o olhar da <span class="highlight">sua equipe.</span></h2>
+                <p class="text-body gsap-reveal" style="margin: 0 auto 50px auto;">Estabeleça conexão. Leve o conhecimento transformador da Dra. Smyrna para o seu evento.</p>
+                <div class="gsap-reveal">
+                    <a href="https://instagram.com/smyrnaximenes" target="_blank" class="glass-panel" style="display: inline-flex; align-items: center; justify-content: center; gap: 20px; font-size: clamp(1.5rem, 4vw, 2.5rem); color: var(--text-main); text-decoration: none; font-weight: 800; padding: 30px 40px; border-radius: 50px; width: 100%; max-width: 500px;">
+                        <i data-lucide="instagram" style="width: 40px; height: 40px; color: var(--gold);"></i>
+                        @smyrnaximenes
+                    </a>
+                </div>
+                <div class="gsap-reveal" style="margin-top: 50px;">
+                    <a href="#" class="btn-primary" style="background: transparent; border: 2px solid var(--text-main); color: var(--text-main); box-shadow: none;">
+                        <i data-lucide="mail"></i> Solicitar Orçamento Comercial
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // Dark/Light Theme
+        const htmlEl = document.documentElement;
+        let isDark = true;
+        function toggleTheme() {
+            isDark = !isDark;
+            htmlEl.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            if(window.pJSDom && window.pJSDom.length > 0) {
+                const pJS = window.pJSDom[0].pJS;
+                if(isDark) {
+                    pJS.particles.color.value = ["#00F0FF", "#D4AF37", "#ffffff"];
+                    pJS.particles.line_linked.color = "#ffffff";
+                } else {
+                    pJS.particles.color.value = ["#0284C7", "#B45309", "#000000"];
+                    pJS.particles.line_linked.color = "#000000";
+                }
+                pJS.fn.particlesRefresh();
+            }
+        }
+        document.getElementById('theme-toggle-desktop').addEventListener('click', toggleTheme);
+        document.getElementById('theme-toggle-mobile').addEventListener('click', toggleTheme);
+
+        // Particles
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 60, "density": { "enable": true, "value_area": 1000 } },
+                "color": { "value": ["#00F0FF", "#D4AF37", "#ffffff"] },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.8, "random": true },
+                "size": { "value": 2.5, "random": true },
+                "line_linked": { "enable": true, "distance": 160, "color": "#ffffff", "opacity": 0.15, "width": 1 },
+                "move": { "enable": true, "speed": 1.2, "direction": "none", "random": true, "out_mode": "out" }
+            },
+            "interactivity": {
+                "detect_on": "canvas",
+                "events": { "onhover": { "enable": true, "mode": "grab" }, "resize": true },
+                "modes": { "grab": { "distance": 250, "line_linked": { "opacity": 0.3 } } }
+            },
+            "retina_detect": true
+        });
+
+        // Robust Tab Navigation Logic (Fixes Overlapping Bug)
+        const desktopNavItems = document.querySelectorAll('.sidebar .nav-item');
+        const mobileNavItems = document.querySelectorAll('.fullscreen-menu .fs-link');
+        const allNavItems = [...desktopNavItems, ...mobileNavItems];
+        let isAnimating = false;
+
+        // Initial Reveal
+        gsap.to('#inicio .gsap-reveal', { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: "power3.out", delay: 0.2 });
+
+        function switchTab(targetId) {
+            if (isAnimating) return;
+            const currentTab = document.querySelector('.tab-section.active');
+            const targetTab = document.querySelector(targetId);
+
+            if (currentTab && currentTab !== targetTab) {
+                isAnimating = true;
+
+                // Sync Nav UI
+                allNavItems.forEach(nav => {
+                    nav.classList.remove('active');
+                    if (nav.getAttribute('href') === targetId) nav.classList.add('active');
+                });
+
+                // Kill any lingering GSAP animations to prevent overlap
+                gsap.killTweensOf([currentTab, targetTab]);
+                gsap.killTweensOf(currentTab.querySelectorAll('.gsap-reveal'));
+                gsap.killTweensOf(targetTab.querySelectorAll('.gsap-reveal'));
+
+                currentTab.classList.remove('active');
+                
+                gsap.to(currentTab, {
+                    opacity: 0, scale: 1.05, autoAlpha: 0, duration: 0.25,
+                    onComplete: () => {
+                        gsap.set(currentTab.querySelectorAll('.gsap-reveal'), { opacity: 0, y: 20 });
+                        
+                        targetTab.scrollTop = 0;
+                        targetTab.classList.add('active');
+                        
+                        // Unlock immediately so user can click away safely (killTweensOf protects us)
+                        isAnimating = false;
+                        
+                        gsap.fromTo(targetTab, 
+                            { opacity: 0, scale: 0.95, autoAlpha: 0 },
+                            { opacity: 1, scale: 1, autoAlpha: 1, duration: 0.4, ease: "power2.out" }
+                        );
+                        
+                        const innerEls = targetTab.querySelectorAll('.gsap-reveal');
+                        if(innerEls.length > 0) {
+                            gsap.fromTo(innerEls,
+                                { opacity: 0, y: 20 },
+                                { opacity: 1, y: 0, duration: 0.5, stagger: 0.05, ease: "power2.out", delay: 0.1 }
+                            );
+                        }
+                    }
+                });
+            }
+        }
+        window.switchTab = switchTab;
+
+        allNavItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (item.classList.contains('active')) return;
+                switchTab(item.getAttribute('href'));
+                if (window.innerWidth <= 768) closeMobileMenu();
+            });
+        });
+
+        // Mobile Menu
+        const mobileFab = document.getElementById('mobile-fab');
+        const fullscreenMenu = document.getElementById('fullscreen-menu');
+        const fsLinks = document.querySelectorAll('.fs-link');
+        let menuOpen = false;
+
+        function closeMobileMenu() {
+            menuOpen = false;
+            mobileFab.classList.remove('menu-open');
+            fullscreenMenu.classList.remove('active');
+            gsap.set(fsLinks, { y: 30, opacity: 0 });
+        }
+
+        mobileFab.addEventListener('click', () => {
+            if (isAnimating) return; // Don't open menu during tab transition
+            menuOpen = !menuOpen;
+            if (menuOpen) {
+                mobileFab.classList.add('menu-open');
+                fullscreenMenu.classList.add('active');
+                gsap.to(fsLinks, { y: 0, opacity: 1, duration: 0.5, stagger: 0.05, ease: "back.out(1.7)", delay: 0.1 });
+            } else {
+                closeMobileMenu();
+            }
+        });
+
+    </script>
+</body>
+</html>
